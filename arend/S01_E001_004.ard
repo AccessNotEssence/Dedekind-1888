@@ -1,0 +1,108 @@
+-- Dedekind 1888, §1 Systeme von Elementen: Entries 001–004
+-- Spine formalization in pure Arend (zero external dependencies, zero axioms).
+
+\data Empty
+
+\truncated \data TruncP (A : \Type) : \Prop
+  | inP A
+
+\func Iff (P Q : \Prop) : \Prop => \Sigma (P -> Q) (Q -> P)
+
+-- ============================================================================
+-- Entry 001: Ding, identity, Leibniz agreement, and distinctness (verschieden)
+-- ============================================================================
+
+\func ding-eq-sym {D : \Set} {a b : D} (p : a = b) : b = a =>
+  coe (\lam i => p @ i = a) idp right
+
+\func ding-eq-trans {D : \Set} {a b c : D} (p : a = b) (q : b = c) : a = c =>
+  coe (\lam i => a = q @ i) p right
+
+\func ding-leibniz {D : \Set} {a b : D} (p : a = b) (P : D -> \Prop) : Iff (P a) (P b) =>
+  ( \lam pa => coe (\lam i => P (p @ i)) pa right
+  , \lam pb => coe (\lam i => P (ding-eq-sym p @ i)) pb right
+  )
+
+\func ding-eq-from-leibniz {D : \Set} {a b : D}
+  (h : \Pi (P : D -> \Prop) -> Iff (P a) (P b)) : a = b =>
+  (h (\lam x => a = x)).1 idp
+
+\func Verschieden {D : \Set} (a b : D) : \Prop => a = b -> Empty
+
+\func verschieden-sym {D : \Set} {a b : D} (h : Verschieden a b) : Verschieden b a =>
+  \lam p => h (ding-eq-sym p)
+
+-- Entry 001 concluding claim: distinct things possess a separating property.
+\func verschieden-separating-prop {D : \Set} {a b : D} (h : Verschieden a b)
+  : \Sigma (P : D -> \Prop) (P a) (P b -> Empty) =>
+  (\lam x => a = x, idp, h)
+
+-- ============================================================================
+-- Entry 002: System, Setoid extensionality, singletons, non-empty systems
+-- ============================================================================
+
+\func System (D : \Set) => D -> \Prop
+
+\func In {D : \Set} (x : D) (S : System D) : \Prop => S x
+
+-- Setoid extensional equality of systems (Entry 002: S = T via shared elements)
+\func SysEq {D : \Set} (S T : System D) : \Prop =>
+  \Pi (x : D) -> Iff (In x S) (In x T)
+
+\func sysEq-refl {D : \Set} (S : System D) : SysEq S S =>
+  \lam _ => (\lam h => h, \lam h => h)
+
+\func sysEq-sym {D : \Set} {S T : System D} (h : SysEq S T) : SysEq T S =>
+  \lam x => ((h x).2, (h x).1)
+
+\func sysEq-trans {D : \Set} {R S T : System D} (h1 : SysEq R S) (h2 : SysEq S T) : SysEq R T =>
+  \lam x => (\lam hr => (h2 x).1 ((h1 x).1 hr), \lam ht => (h1 x).2 ((h2 x).2 ht))
+
+-- Single-element system {a} kept distinct in type from element a : D
+\func singleton {D : \Set} (a : D) : System D => \lam x => x = a
+
+\func singleton-in-self {D : \Set} (a : D) : In a (singleton a) => idp
+
+\func singleton-excludes-distinct {D : \Set} {a x : D}
+  (neq : Verschieden x a) (hx : In x (singleton a)) : Empty => neq hx
+
+-- Non-empty system record witnessing Dedekind's exclusion of the empty system
+\func IsNonEmpty {D : \Set} (S : System D) : \Prop =>
+  TruncP (\Sigma (x : D) (In x S))
+
+\record NonEmptySystem (D : \Set)
+  | carrier : System D
+  | nonEmpty : IsNonEmpty carrier
+
+\func singletonSystem {D : \Set} (a : D) : NonEmptySystem D \cowith
+  | carrier => singleton a
+  | nonEmpty => inP (a, idp)
+
+-- ============================================================================
+-- Entry 003: Theil (part / subset), Ganzes (whole), and s ∈ S vs {s} ⊆ S
+-- ============================================================================
+
+\func Teil {D : \Set} (A S : System D) : \Prop =>
+  \Pi (x : D) -> In x A -> In x S
+
+\func Ganzes {D : \Set} (S A : System D) : \Prop => Teil A S
+
+\func teil-respects-sysEq {D : \Set} {A1 A2 S1 S2 : System D}
+  (hA : SysEq A1 A2) (hS : SysEq S1 S2) : Iff (Teil A1 S1) (Teil A2 S2) =>
+  ( \lam h x hx2 => (hS x).1 (h x ((hA x).2 hx2))
+  , \lam h x hx1 => (hS x).2 (h x ((hA x).1 hx1))
+  )
+
+-- Typed bridge explaining Dedekind's notation s Ʒ S via singleton {s} ⊆ S
+\func in-iff-singleton-teil {D : \Set} (s : D) (S : System D)
+  : Iff (In s S) (Teil (singleton s) S) =>
+  ( \lam hs x x_eq_s => (ding-leibniz (ding-eq-sym x_eq_s) S).1 hs
+  , \lam h => h s idp
+  )
+
+-- ============================================================================
+-- Entry 004: Satz (Zufolge 3 ist A Ʒ A)
+-- ============================================================================
+
+\func satz-004-teil-refl {D : \Set} (A : System D) : Teil A A =>
+  \lam _ hx => hx
