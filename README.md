@@ -5,7 +5,7 @@ Entry-by-entry bilingual source edition and polyglot formalization of Richard De
 ## Architecture: German–English + 1 Spine + 2 Guest Languages
 
 Each slice of entries combines:
-- **Verbatim 1888 German Source**: Transcribed directly by visual inspection of the 1918 fourth unchanged reprint (*Vierte unveränderte Auflage*, Vieweg, Braunschweig); see [SOURCES.md](SOURCES.md) for bibliographic provenance and digitization details.
+- **Verbatim 1888 German Source**: Transcribed directly by visual inspection of the 1918 fourth unchanged reprint (*Vierte unveränderte Auflage*, Vieweg, Braunschweig); see [SOURCES.md](SOURCES.md) for bibliographic provenance and digitization details, and [METHODOLOGY.md](METHODOLOGY.md) for the semiotic and formalization framework.
 - **Concise Technical English Rendering**: Newly prepared direct translations aligned entry-by-entry with Dedekind's original definitions (*Erklärungen*) and theorems (*Sätze*).
 - **1 Continuous Formal Spine (`Arend`)**: Every entry from `001` through `172` is formalized in Arend (homotopy type theory with proof-irrelevant propositions) so definitions and theorem dependencies remain unbroken across all 14 sections.
 - **2 Rotating Guest Languages per Slice**: Chosen from `Lean 4`, `Cubical Agda`, `Rocq 9.1`, `TLA+`, and `OpenQASM` to match the mathematical character of each slice without custom axioms, `sorry`, or `admit`.
